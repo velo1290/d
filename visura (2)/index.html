@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              primary: '#6366f1', // Indigo 500
+              secondary: '#10b981', // Emerald 500
+              dark: '#0B0F19', // Deep aesthetic dark
+              darker: '#020617', // Slate 950
+              card: '#111827', // Gray 900
+              surface: 'rgba(255, 255, 255, 0.05)',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'Menlo', 'monospace'],
+            },
+            animation: {
+              'scan': 'scan 2s linear infinite',
+              'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+              'fade-in': 'fadeIn 0.6s ease-out forwards',
+              'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              'scale-in-fast': 'scaleInFast 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+              'blob': 'blob 7s infinite',
+              'shimmer': 'shimmer 2s infinite',
+              'slide-up': 'slideUp 600ms cubic-bezier(0.22, 0.9, 0.25, 1) forwards',
+              'success-pulse': 'successPulse 0.5s ease-out forwards',
+            },
+            keyframes: {
+              scan: {
+                '0%': { transform: 'translateY(-100%)' },
+                '100%': { transform: 'translateY(100%)' },
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(20px) scale(0.98)' },
+                '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+              },
+              scaleInFast: {
+                '0%': { opacity: '0', transform: 'scale(0.95)' },
+                '100%': { opacity: '1', transform: 'scale(1)' },
+              },
+              blob: {
+                '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                '100%': { transform: 'translate(0px, 0px) scale(1)' },
+              },
+              shimmer: {
+                '0%': { transform: 'translateX(-100%)' },
+                '100%': { transform: 'translateX(100%)' },
+              },
+              slideUp: {
+                '0%': { transform: 'translateY(12px)', opacity: '0' },
+                '100%': { transform: 'translateY(0)', opacity: '1' },
+              },
+              successPulse: {
+                '0%': { boxShadow: '0 0 0 0 rgba(16, 185, 129, 0.7)', borderColor: 'rgba(16, 185, 129, 1)' },
+                '70%': { boxShadow: '0 0 0 20px rgba(16, 185, 129, 0)', borderColor: 'rgba(16, 185, 129, 0)' },
+                '100%': { boxShadow: '0 0 0 0 rgba(16, 185, 129, 0)' },
+              }
+            },
+            backdropBlur: {
+              xs: '2px',
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap');
+      
+      body {
+        background-color: #020617;
+        color: #f8fafc;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      /* --- Global Animation Variables --- */
+      :root {
+        --anim-duration: 0.5s;
+        --anim-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Smooth Quad Ease-Out */
+        --anim-distance: 30px; /* How far elements move */
+      }
+
+      /* --- Scroll Reveal Animation --- */
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(var(--anim-distance)); /* Slide up from bottom */
+        transition: opacity 0.6s var(--anim-ease), transform 0.6s var(--anim-ease);
+        will-change: opacity, transform; /* Hints browser to optimize rendering */
+      }
+
+      /* Optional modifier: Slide in from Left */
+      .reveal-on-scroll.from-left {
+        transform: translateX(calc(var(--anim-distance) * -1));
+      }
+      
+      /* Optional modifier: Slide in from Right */
+      .reveal-on-scroll.from-right {
+        transform: translateX(var(--anim-distance));
+      }
+
+      /* State applied by JS */
+      .reveal-on-scroll.is-visible {
+        opacity: 1;
+        transform: translate(0, 0);
+      }
+
+      /* --- Interactive Button Hover --- */
+      .smooth-btn {
+        transition: transform 0.2s var(--anim-ease), box-shadow 0.2s var(--anim-ease);
+      }
+
+      .smooth-btn:hover {
+        transform: scale(1.05); /* Subtle scale up */
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      }
+
+      .smooth-btn:active {
+        transform: scale(0.95); /* Click feedback */
+      }
+
+      /* --- Loading Spinner --- */
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(99, 102, 241, 0.1);
+        border-top: 4px solid #6366f1; /* Indigo 500 */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+      
+      /* Reduced Motion Preferences */
+      @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+          transform: none !important;
+        }
+        .reveal-on-scroll {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+        .animate-slide-up, .animate-fade-in-up, .animate-scan {
+            animation: none !important;
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+        }
+      }
+      
+      /* Modern Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.2);
+        border-radius: 10px;
+        transition: background 0.3s ease;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(148, 163, 184, 0.4);
+      }
+      
+      /* Light mode overrides */
+      html:not(.dark) body {
+        background-color: #f8fafc; /* Slate 50 */
+        color: #0f172a;
+      }
+      html:not(.dark) ::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.5);
+      }
+      
+      /* Utilities */
+      .glass {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      }
+      .dark .glass {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: none;
+      }
+      
+      .glass-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+      }
+      .dark .glass-card {
+        background: rgba(30, 41, 59, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+      }
+    </style>
+    <!-- MediaPipe FaceMesh Global Script -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.34.0",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+    "react/": "https://esm.sh/react@^19.2.3/",
+    "react": "https://esm.sh/react@^19.2.3",
+    "recharts": "https://esm.sh/recharts@^3.6.0",
+    "html2canvas": "https://esm.sh/html2canvas@1.4.1"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

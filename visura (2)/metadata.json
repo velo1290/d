@@ -1,0 +1,8 @@
+{
+  "name": "Visura",
+  "description": "An advanced aesthetic analysis tool leveraging Gemini Vision to evaluate facial features including jawline, cheekbones, and skin quality.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
